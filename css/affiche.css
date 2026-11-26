@@ -1,0 +1,215 @@
+/* ============================================================
+   Affiche imprimable : A3 paysage (420 × 297 mm), option A4.
+   Fond blanc, contrastes forts, aucun élément de navigation.
+   ============================================================ */
+
+.affiche {
+  --a-encre: #17223b;
+  --a-douce: #4a5570;
+  --a-bleu: #2445a6;
+  --a-or: #e3ac12;
+  --a-rouge: #c8202a;
+  --a-gris: #e9ecf1;
+  color: var(--a-encre);
+  font-family: "Spectral", Georgia, serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* imprimer.html ne charge pas style.css : l’affiche fixe elle-même le modèle de boîte
+   (sinon 420 mm + marges intérieures dépasseraient la page) */
+.affiche *,
+.affiche *::before,
+.affiche *::after { box-sizing: border-box; }
+
+.affiche__page {
+  position: relative;
+  width: 420mm;
+  height: 297mm;
+  padding: 11mm 12mm 9mm;
+  background: #fff;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  overflow: hidden;
+  break-after: page;
+  page-break-after: always;
+}
+.affiche__page:last-child { break-after: auto; page-break-after: auto; }
+
+/* Format A4 : exactement la même mise en page, réduite (420 → 297 mm) */
+.affiche[data-format="A4"] .affiche__page { zoom: 0.70707; }
+/* En A4, les sources ne sont pas réduites (sinon illisibles) : deux colonnes, plusieurs pages */
+.affiche[data-format="A4"] .affiche__page--sources { zoom: 1; width: 297mm; min-height: 210mm; padding: 9mm 10mm; }
+.affiche[data-format="A4"] .affiche__sources { column-count: 2; }
+.affiche[data-format="A3"] .affiche__sources { column-count: 4; column-gap: 7mm; }
+
+.affiche__tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12mm;
+  padding-bottom: 4mm;
+}
+.affiche__titre {
+  margin: 0;
+  font-size: 32pt;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.affiche__sous-titre {
+  margin: 1.5mm 0 0;
+  font-size: 13pt;
+  font-style: italic;
+  color: var(--a-douce);
+}
+.affiche__tete-droite { display: flex; align-items: flex-end; gap: 8mm; }
+.affiche__qr { display: flex; align-items: center; gap: 3mm; }
+.affiche__qr-code { width: 24mm; height: 24mm; flex: none; }
+.affiche__qr-code svg { width: 100%; height: 100%; display: block; }
+.affiche__qr-texte { margin: 0; display: grid; gap: 0.8mm; font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif; font-size: 9pt; color: var(--a-douce); flex: none; width: 27mm; }
+.affiche__qr-texte strong { color: var(--a-encre); font-weight: 600; }
+.affiche__legende {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1.2mm 7mm;
+  font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif;
+  font-size: 9.5pt;
+  color: var(--a-douce);
+  white-space: nowrap;
+}
+.affiche__legende li { display: flex; align-items: center; gap: 2mm; }
+.affiche__trait { display: inline-block; width: 9mm; height: 1.2mm; border-radius: 1mm; }
+.affiche__trait--bleu { background: var(--a-bleu); }
+.affiche__trait--or { background: var(--a-or); }
+.affiche__point { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; }
+.affiche__point--fort { background: var(--a-rouge); }
+
+.affiche__fils { width: 100%; height: 9mm; display: block; overflow: visible; }
+
+.affiche__colonnes {
+  display: grid;
+  gap: 0 6mm;
+  align-items: start;
+  min-height: 0;
+  padding-top: 2mm;
+}
+
+.affiche__phase { min-width: 0; }
+.affiche__phase--avant {
+  background: var(--a-gris);
+  border-radius: 2mm;
+  padding: 3mm 3.5mm 3.5mm;
+  margin-top: -1mm;
+}
+.affiche__phase-titre {
+  margin: 0 0 4mm;
+  font-size: 16pt;
+  font-weight: 600;
+  line-height: 1.1;
+  display: grid;
+  gap: 0.6mm;
+}
+.affiche__periode {
+  font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif;
+  font-size: 11.5pt;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--a-douce);
+}
+
+.affiche__evts {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4.2mm;
+  border-left: 0.6mm solid #c3cad6;
+  display: grid;
+  gap: 4.2mm;
+}
+.affiche__phase--avant .affiche__evts { border-left-style: dashed; border-left-color: #9aa3b2; }
+
+.affiche__evt { position: relative; break-inside: avoid; }
+.affiche__evt::before {
+  content: "";
+  position: absolute;
+  left: -6.15mm;
+  top: 1.2mm;
+  width: 2.6mm;
+  height: 2.6mm;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.55mm solid var(--a-encre);
+}
+.affiche__evt--fort::before { background: var(--a-rouge); border-color: var(--a-rouge); width: 3.2mm; height: 3.2mm; left: -6.45mm; top: 0.6mm; }
+.affiche__phase--avant .affiche__evt::before { border-color: #6c7586; background: var(--a-gris); }
+
+.affiche__date {
+  margin: 0;
+  font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: 11.5pt;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+}
+.affiche__evt--fort .affiche__date { color: var(--a-rouge); }
+.affiche__evt-titre {
+  margin: 0.3mm 0 0;
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: 1.18;
+}
+.affiche__phrase {
+  margin: 0.8mm 0 0;
+  font-size: 9.6pt;
+  line-height: 1.3;
+  color: #2b3550;
+}
+
+.affiche__pied {
+  display: flex;
+  justify-content: space-between;
+  gap: 10mm;
+  padding-top: 3mm;
+  border-top: 0.3mm solid #c3cad6;
+  font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif;
+  font-size: 8.5pt;
+  color: var(--a-douce);
+}
+
+/* Page des sources */
+/* La page des sources peut continuer sur une deuxième page (rien n’est coupé) */
+.affiche__page--sources {
+  display: block;
+  height: auto;
+  min-height: 297mm;
+  overflow: visible;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.affiche__tete--sources { justify-content: flex-start; align-items: baseline; gap: 8mm; border-bottom: 0.3mm solid #c3cad6; margin-bottom: 5mm; }
+.affiche__sources {
+  column-count: 3;
+  column-gap: 9mm;
+  font-size: 8.6pt;
+  line-height: 1.32;
+}
+.affiche__source-groupe { break-inside: avoid; margin-bottom: 3.5mm; }
+.affiche__source-groupe h3 { margin: 0 0 0.8mm; font-size: 9.6pt; font-weight: 600; }
+.affiche__source-annee { font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif; color: var(--a-douce); }
+.affiche__source-groupe p, .affiche__source-groupe ul { margin: 0; }
+.affiche__source-groupe ul { padding-left: 3.5mm; }
+.affiche__url { font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif; color: var(--a-bleu); word-break: break-all; }
+
+/* ---------- Impression depuis le site ---------- */
+@media print {
+  html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  body.page-site > *:not(.affiche-conteneur) { display: none !important; }
+  body.page-site .affiche-conteneur { display: block !important; }
+  .page-apercu .barre-apercu { display: none !important; }
+  .page-apercu .apercu-zone { padding: 0 !important; background: #fff !important; }
+  .page-apercu .affiche { zoom: 1 !important; }
+  .page-apercu .affiche__page { box-shadow: none !important; margin: 0 !important; }
+}

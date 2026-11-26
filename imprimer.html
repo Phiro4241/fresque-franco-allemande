@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Druckvorschau – Deutsch-französische Freundschaft</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/affiche.css">
+  <style>
+    body { margin: 0; background: #d9dee6; font-family: "Fira Sans Condensed", "Arial Narrow", sans-serif; color: #17223b; }
+    .barre-apercu {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
+      padding: 0.75rem clamp(1rem, 3vw, 2rem);
+      background: #eef1f5; border-bottom: 1px solid #c9d0db;
+    }
+    .barre-apercu h1 { margin: 0 auto 0 0; font: 600 1.15rem/1.2 "Fira Sans Condensed", sans-serif; }
+    .barre-apercu label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 1rem; }
+    .barre-apercu select { font: inherit; padding: 0.3rem 0.4rem; border-radius: 0.3rem; border: 1.5px solid #7a8394; background: #fff; }
+    .barre-apercu a, .barre-apercu button {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.55rem 1rem; border-radius: 999px; border: 1.5px solid #17223b;
+      font: 500 1rem/1.2 "Fira Sans Condensed", sans-serif; color: #17223b; background: transparent;
+      text-decoration: none; cursor: pointer;
+    }
+    .barre-apercu button.principal { background: #17223b; color: #eef1f5; }
+    .barre-apercu button.principal:hover { background: #2445a6; border-color: #2445a6; }
+    .barre-apercu svg { width: 1.1em; height: 1.1em; }
+    .barre-apercu .langues { display: inline-flex; padding: 2px; border: 1.5px solid #17223b; border-radius: 999px; background: #fff; }
+    .barre-apercu .langue { padding: 0.35em 0.7em; border: 0; border-radius: 999px; background: transparent; font-weight: 600; gap: 0.4em; }
+    .barre-apercu .langue[aria-pressed="true"] { background: #17223b; color: #fff; }
+    .barre-apercu .drapeau { width: 1.25em; height: 0.82em; border-radius: 2px; box-shadow: 0 0 0 1px rgb(23 34 59 / 0.25); }
+    .barre-apercu :focus-visible { outline: 3px solid #2445a6; outline-offset: 2px; }
+    .astuce { flex-basis: 100%; margin: 0; font-size: 0.92rem; color: #4a5570; }
+    @media (max-width: 700px) { .barre-apercu { position: static; } }
+    .apercu-zone { padding: 1.5rem; overflow-x: auto; }
+    .apercu-zone .affiche { margin: 0 auto; width: max-content; }
+    .apercu-zone .affiche__page { margin: 0 auto 1.5rem; box-shadow: 0 10px 30px -10px rgb(23 34 59 / 0.35); }
+  </style>
+</head>
+<body class="page-apercu">
+  <div class="barre-apercu">
+    <h1 data-i18n="apercu.titre">Druckvorschau des Plakats</h1>
+    <div class="langues" role="group" aria-label="Sprache wählen / Choisir la langue" data-i18n-aria="langue.aria">
+      <button class="langue" type="button" data-langue="de" lang="de" aria-pressed="true">
+        <svg class="drapeau" viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#dd0000"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>Deutsch
+      </button>
+      <button class="langue" type="button" data-langue="fr" lang="fr" aria-pressed="false">
+        <svg class="drapeau" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>Français
+      </button>
+    </div>
+    <label><span data-i18n="apercu.format">Format</span>
+      <select id="format">
+        <option value="A3" selected data-i18n="apercu.a3">A3 quer (Plakat)</option>
+        <option value="A4" data-i18n="apercu.a4">A4 quer</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="avec-sources" checked> <span data-i18n="apercu.sources">Quellenseite hinzufügen</span></label>
+    <a href="index.html" id="lien-retour" data-i18n="apercu.retour">Zurück zum Zeitstrahl</a>
+    <button type="button" class="principal" id="imprimer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+      <span data-i18n="apercu.imprimer">Drucken oder als PDF speichern</span>
+    </button>
+    <p class="astuce" data-i18n="apercu.astuce">Tipp: Im Druckdialog dasselbe Papierformat wie hier wählen.</p>
+  </div>
+  <div class="apercu-zone">
+    <div class="affiche-conteneur" id="affiche-conteneur"></div>
+  </div>
+
+  <script src="js/icones.js"></script>
+  <script src="data/fresque.js"></script>
+  <script src="data/qrcode.js"></script>
+  <script src="js/langue.js"></script>
+  <script src="js/outils.js"></script>
+  <script src="js/affiche.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var LG = window.FresqueLangue, O = window.FresqueOutils;
+      var conteneur = document.getElementById("affiche-conteneur");
+      var format = document.getElementById("format");
+      var sources = document.getElementById("avec-sources");
+      var zone = document.querySelector(".apercu-zone");
+
+      function traduire() {
+        document.title = LG.T("apercu.titre") + " – " + LG.T("marque");
+        document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = O.typo(LG.T(el.getAttribute("data-i18n"))); });
+        document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", LG.T(el.getAttribute("data-i18n-aria"))); });
+        document.querySelectorAll("[data-langue]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-langue") === LG.actuelle() ? "true" : "false"); });
+        document.getElementById("lien-retour").setAttribute("href", "index.html?lang=" + LG.actuelle());
+      }
+      function ajuster() {
+        var affiche = conteneur.querySelector(".affiche");
+        if (!affiche) return;
+        affiche.style.zoom = 1;
+        var page = affiche.querySelector(".affiche__page");
+        var largeur = page.getBoundingClientRect().width;
+        var dispo = zone.clientWidth - 48;
+        affiche.style.zoom = Math.min(1, dispo / largeur);
+      }
+      function rendre() {
+        window.FresqueAffiche.rendre(conteneur, { format: format.value, avecSources: sources.checked });
+        ajuster();
+      }
+      format.addEventListener("change", rendre);
+      sources.addEventListener("change", rendre);
+      document.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-langue]");
+        if (!b) return;
+        LG.definir(b.getAttribute("data-langue"));
+        traduire();
+        rendre();
+      });
+      window.addEventListener("resize", ajuster);
+      window.addEventListener("beforeprint", function () { var a = conteneur.querySelector(".affiche"); if (a) a.style.zoom = 1; });
+      window.addEventListener("afterprint", ajuster);
+      document.getElementById("imprimer").addEventListener("click", function () {
+        var pret = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        pret.then(function () { window.print(); });
+      });
+      traduire();
+      rendre();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajuster);
+    })();
+  </script>
+</body>
+</html>
